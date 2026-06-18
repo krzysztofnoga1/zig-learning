@@ -1,0 +1,8 @@
+# Zig build
+zig-out/
+zig-cache/
+.zig-cache/
+
+# Windows
+*.exe
+*.pbd
