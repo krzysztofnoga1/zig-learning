@@ -1,12 +1,22 @@
 const std = @import("std");
 
-const HttpRequest = struct{
-    method: []const u8,
-    path: []const u8,
-    version: []const u8
-}
+const HttpRequest = struct { method: []const u8, path: []const u8, version: []const u8 };
 
 const PORT: u16 = 8080;
+
+fn parseRequestLine(line: []const u8) error{InvalidRequestLine}!HttpRequest {
+    var iterator = std.mem.tokenizeScalar(u8, line, ' ');
+
+    const method = iterator.next() orelse return error.InvalidRequestLine;
+    const path = iterator.next() orelse return error.InvalidRequestLine;
+    const version = iterator.next() orelse return error.InvalidRequestLine;
+
+    if (iterator.next() != null) {
+        return error.InvalidRequestLine;
+    }
+
+    return HttpRequest{ .method = method, .path = path, .version = version };
+}
 
 fn handleConnection(io: std.Io, stream: std.Io.net.Stream) !void {
     defer stream.close(io);
@@ -24,7 +34,11 @@ fn handleConnection(io: std.Io, stream: std.Io.net.Stream) !void {
     else
         request_line;
 
-    std.debug.print("Request: {s}\n", .{line});
+    const request = try parseRequestLine(line);
+
+    std.debug.print("Method: {s}\n", .{request.method});
+    std.debug.print("Path: {s}\n", .{request.path});
+    std.debug.print("Version: {s}\n", .{request.version});
 
     var write_buffer: [1024]u8 = undefined;
     var writer = stream.writer(io, &write_buffer);
