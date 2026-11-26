@@ -5,8 +5,22 @@ const PORT: u16 = 8080;
 fn handleConnection(io: std.Io, stream: std.Io.net.Stream) !void {
     defer stream.close(io);
 
-    var write_buffer: [1024]u8 = undefined;
+    var read_buffer: [4096]u8 = undefined;
+    var reader = stream.reader(io, &read_buffer);
 
+    const request_line = try reader.interface.takeDelimiterExclusive('\n');
+
+    reader.interface.toss(1);
+
+    const line = if (request_line.len > 0 and
+        request_line[request_line.len - 1] == '\r')
+        request_line[0 .. request_line.len - 1]
+    else
+        request_line;
+
+    std.debug.print("Request: {s}\n", .{line});
+
+    var write_buffer: [1024]u8 = undefined;
     var writer = stream.writer(io, &write_buffer);
 
     const response = "HTTP/1.1 200 OK \r\n" ++
