@@ -1,5 +1,11 @@
 const std = @import("std");
 
+const HttpRequest = struct{
+    method: []const u8,
+    path: []const u8,
+    version: []const u8
+}
+
 const PORT: u16 = 8080;
 
 fn handleConnection(io: std.Io, stream: std.Io.net.Stream) !void {
